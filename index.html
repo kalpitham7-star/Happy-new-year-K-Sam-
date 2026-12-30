@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy New Year, K-Sam</title>
+  <style>
+    :root {
+      --bg-1: #5b4b8a;
+      --bg-2: #9b4d7a;
+      --bg-3: #e06d53;
+      --card: #1b1429;
+      --text: #ffffff;
+      --muted: #e6dcf5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100dvh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      overflow-x: hidden;
+      background: linear-gradient(155deg, var(--bg-1), var(--bg-2) 55%, var(--bg-3));
+      position: relative;
+    }
+
+    .sparkles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .sparkle {
+      position: absolute;
+      border-radius: 50%;
+      background: #fff3b0;
+      box-shadow: 0 0 10px #fff, 0 0 18px #ff85a1;
+      animation: twinkle var(--d, 3s) ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { transform: scale(0.35); opacity: 0.25; }
+      50% { transform: scale(1.25); opacity: 1; }
+    }
+
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    .phone-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 410px;
+      background: var(--card);
+      border-radius: 30px;
+      padding: 22px 20px 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .progress {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+
+    .bar {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .bar.done {
+      background: linear-gradient(90deg, #ff5e7e, #ffb347);
+    }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff4d8d, #ff8552);
+      color: #fff;
+    }
+
+    .corner-badge {
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    h1 {
+      font-size: 30px;
+      line-height: 1.12;
+      margin-bottom: 14px;
+      color: #ffd166;
+    }
+
+    .body {
+      font-size: 17px;
+      line-height: 1.55;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .polaroid {
+      margin: 8px 0 16px auto;
+      width: 86%;
+      background: #f7f4fb;
+      color: #23192d;
+      border-radius: 18px;
+      padding: 10px 10px 12px;
+      transform: rotate(3deg);
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .polaroid-media {
+      width: 100%;
+      height: 165px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: linear-gradient(120deg, #74ebd5, #fcb69f, #ff9a9e);
+      display: grid;
+      place-items: center;
+    }
+
+    .polaroid-media svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .polaroid-caption {
+      margin-top: 9px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #3a2d4a;
+    }
+
+    .choices {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 26px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.95);
+    }
+
+    .btn-yes {
+      background: linear-gradient(135deg, #ff4d8d, #ff8552);
+      color: #fff;
+      padding: 13px 34px;
+      box-shadow: 0 8px 22px rgba(255, 77, 141, 0.45);
+    }
+
+    .btn-no {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      padding: 13px 30px;
+    }
+
+    .nudge {
+      min-height: 20px;
+      text-align: center;
+      font-size: 13px;
+      color: #ffb3c6;
+      margin-top: 10px;
+    }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 16px;
+    }
+
+    .btn-back {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+
+    .btn-next {
+      background: linear-gradient(135deg, #ff5e7e, #ff9966);
+      color: #fff;
+    }
+
+    .counter {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.72);
+      font-weight: 600;
+    }
+
+    /* Full-card YES ending from video_2.mp4 */
+    .yes-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px 22px;
+      background: linear-gradient(160deg, #5e5ce6, #a855f7 48%, #ec4899 100%);
+      animation: fadeScale 0.35s ease;
+    }
+
+    .yes-screen.show {
+      display: flex;
+    }
+
+    @keyframes fadeScale {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .clap-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .heart-clap {
+      font-size: 64px;
+      animation: heartBeat 0.85s ease-in-out infinite;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.25));
+    }
+
+    .clap-pair {
+      display: flex;
+      gap: 14px;
+      font-size: 64px;
+    }
+
+    .clap-l {
+      animation: clapLeft 0.45s ease-in-out infinite alternate;
+      transform-origin: bottom right;
+    }
+
+    .clap-r {
+      animation: clapRight 0.45s ease-in-out infinite alternate;
+      transform-origin: bottom left;
+    }
+
+    @keyframes heartBeat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.22); }
+    }
+
+    @keyframes clapLeft {
+      from { transform: rotate(-16deg) translateY(0); }
+      to { transform: rotate(10deg) translateY(-6px); }
+    }
+
+    @keyframes clapRight {
+      from { transform: rotate(16deg) translateY(0); }
+      to { transform: rotate(-10deg) translateY(-6px); }
+    }
+
+    .yay-title {
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #fff;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+      margin-bottom: 12px;
+    }
+
+    .yay-sub {
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1.35;
+      color: #fff;
+      margin-bottom: 16px;
+    }
+
+    .yay-emojis {
+      font-size: 26px;
+      margin-bottom: 8px;
+    }
+
+    .yay-ending {
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffe8f0;
+      margin-bottom: 22px;
+    }
+
+    .btn-replay {
+      background: rgba(255, 255, 255, 0.24);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      padding: 10px 22px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="sparkles" id="sparkles"></div>
+  <canvas id="fxCanvas"></canvas>
+
+  <main class="phone-card">
+    <div class="progress" id="progress"></div>
+
+    <div class="top-row">
+      <span class="tag" id="tag"></span>
+      <span class="corner-badge" id="badge"></span>
+    </div>
+
+    <h1 id="title"></h1>
+    <p class="body" id="body"></p>
+
+    <div class="polaroid">
+      <div class="polaroid-media" id="mediaBox"></div>
+      <div class="polaroid-caption" id="caption"></div>
+    </div>
+
+    <div class="choices" id="choices" style="display: none;">
+      <button class="btn-yes" id="btnYes">YES</button>
+      <button class="btn-no" id="btnNo">NO</button>
+    </div>
+    <div class="nudge" id="nudge"></div>
+
+    <div class="footer">
+      <button class="btn-back" id="btnBack">Back</button>
+      <span class="counter" id="counter">1 / 8</span>
+      <button class="btn-next" id="btnNext">Next</button>
+    </div>
+
+    <section class="yes-screen" id="yesScreen" aria-live="polite">
+      <div class="clap-stack">
+        <div class="heart-clap">💖</div>
+        <div class="clap-pair">
+          <span class="clap-l">👏</span>
+          <span class="clap-r">👏</span>
+        </div>
+      </div>
+      <div class="yay-title">YAYYYYY! 💕</div>
+      <div class="yay-sub">Our forever story is officially renewed for the new year, K-Sam.</div>
+      <div class="yay-emojis">😘 👩‍❤️‍👨 🎉 💖</div>
+      <div class="yay-ending">Here's to us and all our tomorrows! ❤️</div>
+      <button class="btn-replay" id="btnReplay">Back to slides</button>
+    </section>
+  </main>
+
+  <script>
+    function coupleArt(mode) {
+      if (mode === "hug") {
+        return `
+          <svg viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ffd6e7"/>
+                <stop offset="55%" stop-color="#e9d8fd"/>
+                <stop offset="100%" stop-color="#ffe8cc"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="220" fill="url(#bg1)"/>
+            <text x="58" y="54" font-size="28">💖</text>
+            <text x="315" y="60" font-size="26">✨</text>
+            <text x="305" y="175" font-size="24">💕</text>
+            <!-- Lavender hoodie boy -->
+            <path d="M110 220 Q116 126 168 118 Q210 122 218 220 Z" fill="#b794f4" stroke="#4a3568" stroke-width="4"/>
+            <circle cx="168" cy="96" r="36" fill="#ffedd5" stroke="#4a3568" stroke-width="4"/>
+            <path d="M130 92 Q145 50 185 56 Q208 62 206 96 Q188 76 168 82 Q148 76 130 92 Z" fill="#4b352a"/>
+            <path d="M154 102 Q160 97 166 102 M176 102 Q182 97 188 102" fill="none" stroke="#4a3568" stroke-width="3.5" stroke-linecap="round"/>
+            <!-- Pink sweater girl hugging -->
+            <path d="M188 220 Q196 138 242 132 Q284 136 292 220 Z" fill="#f687b3" stroke="#5c2d45" stroke-width="4"/>
+            <circle cx="236" cy="112" r="32" fill="#fff1e6" stroke="#5c2d45" stroke-width="4"/>
+            <path d="M202 110 Q206 72 246 74 Q274 80 274 128 Q276 168 264 195 L202 182 Z" fill="#5c3a2e"/>
+            <circle cx="236" cy="112" r="32" fill="#fff1e6" stroke="#5c2d45" stroke-width="4"/>
+            <path d="M205 104 Q236 84 267 104 Q264 78 236 76 Q208 78 205 104 Z" fill="#5c3a2e"/>
+            <path d="M222 116 Q227 111 232 116 M242 116 Q247 111 252 116" fill="none" stroke="#5c2d45" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M229 126 Q237 134 245 126" fill="none" stroke="#5c2d45" stroke-width="3" stroke-linecap="round"/>
+            <polygon points="266,84 282,76 280,94" fill="#ff70a6" stroke="#5c2d45" stroke-width="2.5"/>
+          </svg>
+        `;
+      }
+      return `
+        <svg viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#e9d8fd"/>
+              <stop offset="50%" stop-color="#ffd6e7"/>
+              <stop offset="100%" stop-color="#fbcfe8"/>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="220" fill="url(#bg2)"/>
+          <text x="184" y="48" font-size="30">💞</text>
+          <text x="64" y="76" font-size="22">✨</text>
+          <text x="316" y="76" font-size="22">✨</text>
+          <!-- Side-by-side couple -->
+          <path d="M90 220 Q98 136 146 132 Q188 136 196 220 Z" fill="#9f7aea" stroke="#4a3568" stroke-width="4"/>
+          <circle cx="144" cy="104" r="34" fill="#ffedd5" stroke="#4a3568" stroke-width="4"/>
+          <path d="M108 100 Q124 60 166 64 Q182 72 180 104 Q162 86 144 92 Q126 86 108 100 Z" fill="#4b352a"/>
+          <circle cx="132" cy="108" r="3.5" fill="#4a3568"/>
+          <circle cx="158" cy="108" r="3.5" fill="#4a3568"/>
+          <path d="M137 120 Q145 127 153 120" fill="none" stroke="#4a3568" stroke-width="3" stroke-linecap="round"/>
+
+          <path d="M204 220 Q212 136 260 132 Q302 136 310 220 Z" fill="#f687b3" stroke="#5c2d45" stroke-width="4"/>
+          <circle cx="256" cy="106" r="33" fill="#fff1e6" stroke="#5c2d45" stroke-width="4"/>
+          <path d="M222 104 Q226 68 262 70 Q290 78 290 124 L294 196 L220 196 Z" fill="#5c3a2e"/>
+          <circle cx="256" cy="106" r="33" fill="#fff1e6" stroke="#5c2d45" stroke-width="4"/>
+          <path d="M224 98 Q256 78 288 98 Q284 72 256 70 Q228 72 224 98 Z" fill="#5c3a2e"/>
+          <circle cx="244" cy="110" r="3.5" fill="#5c2d45"/>
+          <circle cx="270" cy="110" r="3.5" fill="#5c2d45"/>
+          <path d="M249 122 Q257 129 265 122" fill="none" stroke="#5c2d45" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="286,78 302,70 300,88" fill="#ff70a6" stroke="#5c2d45" stroke-width="2.5"/>
+        </svg>
+      `;
+    }
+
+    function emojiCardArt(emoji, g1, g2) {
+      return `
+        <svg viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="eg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${g1}"/>
+              <stop offset="100%" stop-color="${g2}"/>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="220" fill="url(#eg)"/>
+          <text x="200" y="138" text-anchor="middle" font-size="94">${emoji}</text>
+        </svg>
+      `;
+    }
+
+    const slides = [
+      {
+        tag: "SLIDE 1 • NEW YEAR",
+        badge: "💑",
+        title: "Happy New Year, K-Sam",
+        body: "Even though miles still separate us and we haven't had our first real hug yet, entering a brand-new year with you in my corner makes every single day feel brighter, warmer, and worth looking forward to.",
+        art: coupleArt("hug"),
+        caption: "💑 Us Into The New Year"
+      },
+      {
+        tag: "SLIDE 2 • DEEP GRATITUDE",
+        badge: "💞",
+        title: "Thank you for your patience and heart",
+        body: "I am endlessly grateful for the way you listen without judging me, for the gentleness in your voice when my thoughts get loud, and for making me feel genuinely valued even through a phone screen.",
+        art: coupleArt("side"),
+        caption: "💞 Side By Side At Heart"
+      },
+      {
+        tag: "SLIDE 3 • EVERYDAY MAGIC",
+        badge: "📱",
+        title: "Seven months of turning chats into home",
+        body: "Thank you for every random meme, every long late-night talk that stretches past what we planned, and every small check-in that reminds me I'm never truly alone in this long-distance story.",
+        art: emojiCardArt("📱", "#a8edea", "#fed6e3"),
+        caption: "💬 Late-Night Memes"
+      },
+      {
+        tag: "SLIDE 4 • OUR TIMELINE",
+        badge: "✨",
+        title: "May 6, May 18, and all our tomorrows",
+        body: "We crossed paths online on May 6, our love anniversary started on May 18, and I thank the universe every day that my favorite chapter of this year turned into the foundation for next year and forever.",
+        art: emojiCardArt("✨", "#fbc2eb", "#a6c1ee"),
+        caption: "📅 May 6 → May 18"
+      },
+      {
+        tag: "SLIDE 5 • TEASING TIME",
+        badge: "🌙",
+        title: "The 18th midnight sleepover",
+        body: "Every month on the 18th is our love anniversary, yet somehow your sleep schedule acts like midnight doesn't exist while I'm wide awake holding my wish, only for you to show up in the morning looking all innocent.",
+        art: emojiCardArt("🌙", "#ffecd2", "#fcb69f"),
+        caption: "😴 Midnight Sleepover"
+      },
+      {
+        tag: "SLIDE 6 • HALL OF FAME",
+        badge: "⏰",
+        title: "Once in seven months is still iconic",
+        body: "Out of all seven months we've celebrated our love anniversary, you beat me to 12:00 AM literally once—and honestly, I'm still grateful for that one miracle while hoping the new year brings a sequel, K-Sam.",
+        art: emojiCardArt("⏰", "#84fab0", "#8fd3f4"),
+        caption: "🏆 12:00 AM Miracle"
+      },
+      {
+        tag: "SLIDE 7 • NEXT YEAR GOALS",
+        badge: "🌷",
+        title: "Growing stronger into next year",
+        body: "Thank you for staying through the busy days, the distance, and my teasing; next year I want even more laughter, bigger dreams, faster midnight wishes on the 18th, and the day we finally meet in person.",
+        art: emojiCardArt("🌷", "#fccb90", "#d57eeb"),
+        caption: "👩‍❤️‍👨 First Real Hug"
+      },
+      {
+        tag: "SLIDE 8 • FINAL QUESTION",
+        badge: "💘",
+        title: "Will you be mine forever, K-Sam?",
+        body: "After all the gratitude, memories, and love anniversaries we've shared, tell me—are you ready to walk into next year and forever right beside me?",
+        art: emojiCardArt("💍", "#ff9a9e", "#fecfef"),
+        caption: "💍 Forever Promise",
+        isFinal: true
+      }
+    ];
+
+    let index = 0;
+
+    const progressEl = document.getElementById("progress");
+    const tagEl = document.getElementById("tag");
+    const badgeEl = document.getElementById("badge");
+    const titleEl = document.getElementById("title");
+    const bodyEl = document.getElementById("body");
+    const mediaBoxEl = document.getElementById("mediaBox");
+    const captionEl = document.getElementById("caption");
+    const counterEl = document.getElementById("counter");
+    const choicesEl = document.getElementById("choices");
+    const nudgeEl = document.getElementById("nudge");
+    const yesScreenEl = document.getElementById("yesScreen");
+    const btnBack = document.getElementById("btnBack");
+    const btnNext = document.getElementById("btnNext");
+    const btnYes = document.getElementById("btnYes");
+    const btnNo = document.getElementById("btnNo");
+    const btnReplay = document.getElementById("btnReplay");
+
+    function render() {
+      const s = slides[index];
+      progressEl.innerHTML = slides
+        .map((_, i) => `<div class="bar ${i <= index ? "done" : ""}"></div>`)
+        .join("");
+
+      tagEl.textContent = s.tag;
+      badgeEl.textContent = s.badge;
+      titleEl.textContent = s.title;
+      bodyEl.textContent = s.body;
+      mediaBoxEl.innerHTML = s.art;
+      captionEl.textContent = s.caption;
+      counterEl.textContent = `${index + 1} / ${slides.length}`;
+      nudgeEl.textContent = "";
+
+      const isFinal = Boolean(s.isFinal);
+      choicesEl.style.display = isFinal ? "flex" : "none";
+      btnNext.style.visibility = isFinal ? "hidden" : "visible";
+      btnBack.disabled = index === 0;
+      btnBack.style.opacity = index === 0 ? "0.45" : "1";
+    }
+
+    btnBack.addEventListener("click", () => {
+      if (index > 0) {
+        index--;
+        render();
+      }
+    });
+
+    btnNext.addEventListener("click", () => {
+      if (index < slides.length - 1) {
+        index++;
+        render();
+      }
+    });
+
+    btnNo.addEventListener("click", () => {
+      nudgeEl.textContent = "Nice try—tap YES!";
+      btnNo.style.transform = `translate(${(Math.random() - 0.5) * 44}px, ${(Math.random() - 0.5) * 16}px)`;
+    });
+
+    btnYes.addEventListener("click", () => {
+      yesScreenEl.classList.add("show");
+      launchHeartSprinklers();
+    });
+
+    btnReplay.addEventListener("click", () => {
+      yesScreenEl.classList.remove("show");
+      index = 0;
+      render();
+    });
+
+    // Background sparkles
+    const sparklesEl = document.getElementById("sparkles");
+    for (let i = 0; i < 34; i++) {
+      const sp = document.createElement("div");
+      sp.className = "sparkle";
+      const size = 3 + Math.random() * 6;
+      sp.style.width = `${size}px`;
+      sp.style.height = `${size}px`;
+      sp.style.left = `${Math.random() * 100}%`;
+      sp.style.top = `${Math.random() * 100}%`;
+      sp.style.setProperty("--d", `${2 + Math.random() * 3}s`);
+      sp.style.animationDelay = `${Math.random() * 3}s`;
+      sparklesEl.appendChild(sp
